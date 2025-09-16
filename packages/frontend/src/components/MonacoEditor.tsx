@@ -193,8 +193,14 @@ export function MonacoEditor({
       // Register snippet providers
       configureMonaco();
 
-      // Create a model with proper TypeScript file URI for IntelliSense
-      // CRITICAL: Use file:// URI with .ts extension for TypeScript worker
+      /**
+       * Create a model with proper TypeScript file URI for IntelliSense
+       * Documentation: https://microsoft.github.io/monaco-editor/typedoc/classes/editor.model.html
+       *
+       * CRITICAL: The URI must have a .ts extension for the TypeScript language service to activate
+       * Using file:// protocol ensures proper module resolution with our addExtraLib definitions
+       * Without the .ts extension, IntelliSense will not work even if language is set to 'typescript'
+       */
       const modelUri = monaco.Uri.parse(`file:///script_${Date.now()}.ts`);
 
       // Check if model already exists and dispose it

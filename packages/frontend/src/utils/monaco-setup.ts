@@ -1,11 +1,18 @@
 import * as monaco from 'monaco-editor';
 
-// Configure Monaco Environment for Web Workers
-// This MUST be done before any Monaco imports
+/**
+ * Configure Monaco Environment for Web Workers
+ * Documentation: https://github.com/microsoft/monaco-editor/blob/main/samples/browser-esm-vite-react/src/userWorker.ts
+ * Vite Integration: https://github.com/vitejs/vite/discussions/1791
+ *
+ * IMPORTANT: This MUST be done before creating any Monaco editor instances
+ * The ?worker syntax is Vite-specific for importing Web Workers as modules
+ */
 (window as any).MonacoEnvironment = {
   getWorker: function (_: any, label: string) {
     if (label === 'typescript' || label === 'javascript') {
-      // Return TypeScript worker for JS/TS files
+      // TypeScript worker handles JS/TS IntelliSense, error checking, and completions
+      // Documentation: https://microsoft.github.io/monaco-editor/typedoc/interfaces/languages.typescript.LanguageServiceDefaults.html
       return new Worker(
         new URL(
           'monaco-editor/esm/vs/language/typescript/ts.worker?worker',
@@ -14,7 +21,7 @@ import * as monaco from 'monaco-editor';
         { type: 'module' }
       );
     }
-    // Return default editor worker for other languages
+    // Default editor worker for basic editor functionality
     return new Worker(
       new URL(
         'monaco-editor/esm/vs/editor/editor.worker?worker',
@@ -25,9 +32,16 @@ import * as monaco from 'monaco-editor';
   }
 };
 
-// Set up TypeScript compiler options
+/**
+ * Configure TypeScript language service for Monaco Editor
+ * This sets up compiler options and type definitions for IntelliSense
+ */
 export function configureTypeScript(): void {
-  // Configure TypeScript compiler options
+  /**
+   * Configure TypeScript compiler options
+   * Documentation: https://microsoft.github.io/monaco-editor/typedoc/interfaces/languages.typescript.LanguageServiceDefaults.html#setCompilerOptions
+   * These options control how TypeScript interprets and validates code in the editor
+   */
   monaco.languages.typescript.typescriptDefaults.setCompilerOptions({
     target: monaco.languages.typescript.ScriptTarget.ES2020,
     allowNonTsExtensions: true,
@@ -47,7 +61,11 @@ export function configureTypeScript(): void {
     noResolve: false,
   });
 
-  // Disable diagnostics we don't care about
+  /**
+   * Configure TypeScript diagnostics (error checking)
+   * Documentation: https://microsoft.github.io/monaco-editor/typedoc/interfaces/languages.typescript.LanguageServiceDefaults.html#setDiagnosticsOptions
+   * We disable certain error codes that aren't relevant for in-browser script editing
+   */
   monaco.languages.typescript.typescriptDefaults.setDiagnosticsOptions({
     noSemanticValidation: false,
     noSyntaxValidation: false,
@@ -60,10 +78,18 @@ export function configureTypeScript(): void {
     ]
   });
 
-  // Enable eager model sync
+  /**
+   * Enable eager model sync for better performance
+   * Documentation: https://microsoft.github.io/monaco-editor/typedoc/interfaces/languages.typescript.LanguageServiceDefaults.html#setEagerModelSync
+   * This makes TypeScript service sync models immediately rather than lazily
+   */
   monaco.languages.typescript.typescriptDefaults.setEagerModelSync(true);
 
-  // Add the game-engine type definitions
+  /**
+   * Define TypeScript type definitions for the game-engine module
+   * These will be added to Monaco's TypeScript language service to enable IntelliSense
+   * The definitions must be wrapped in 'declare module' to be recognized as external module types
+   */
   const gameEngineTypes = `
 declare module 'game-engine' {
   // Basic types
@@ -436,7 +462,18 @@ declare module 'game-engine' {
 }
 `;
 
-  // Add the type definitions as an extra library
+  /**
+   * Add type definitions to Monaco's TypeScript language service
+   * Documentation: https://microsoft.github.io/monaco-editor/typedoc/interfaces/languages.typescript.LanguageServiceDefaults.html#addExtraLib
+   * GitHub Issue Reference: https://github.com/Microsoft/monaco-editor/issues/1415
+   *
+   * Parameters:
+   * 1. content: The TypeScript declaration content (as a string, not a file path)
+   * 2. filePath: Optional URI for the library (should match module resolution paths)
+   *
+   * The file path should use 'file:///' protocol for proper module resolution
+   * This allows 'import ... from "game-engine"' statements to resolve correctly
+   */
   monaco.languages.typescript.typescriptDefaults.addExtraLib(
     gameEngineTypes,
     'file:///node_modules/game-engine/index.d.ts'
