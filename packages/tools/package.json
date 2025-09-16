@@ -1,0 +1,27 @@
+{
+  "name": "@game-engine/tools",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Build tools, codegen, and schema validation utilities",
+  "bin": {
+    "game-codegen": "./dist/codegen.js",
+    "game-schema-check": "./dist/schema-check.js"
+  },
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite build --watch",
+    "test": "vitest",
+    "lint": "eslint src",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@game-engine/shared": "workspace:*",
+    "zod": "^3.22.0"
+  },
+  "devDependencies": {
+    "vite": "^5.0.0",
+    "typescript": "^5.0.0",
+    "vitest": "^1.0.0"
+  }
+}

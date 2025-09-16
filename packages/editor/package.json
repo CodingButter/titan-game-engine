@@ -1,0 +1,28 @@
+{
+  "name": "@game-engine/editor",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "IMGUI-based game editor with dockable panels and Monaco scripting",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite serve",
+    "test": "vitest",
+    "lint": "eslint src",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@game-engine/engine": "workspace:*",
+    "@game-engine/shared": "workspace:*",
+    "monaco-editor": "^0.44.0",
+    "zod": "^3.22.0"
+  },
+  "devDependencies": {
+    "vite": "^5.0.0",
+    "vite-plugin-dts": "^3.0.0",
+    "typescript": "^5.0.0",
+    "vitest": "^1.0.0"
+  }
+}

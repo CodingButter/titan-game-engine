@@ -1,0 +1,24 @@
+{
+  "name": "@game-engine/examples",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Example projects and sample scenes",
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite serve",
+    "test": "vitest",
+    "lint": "eslint src",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@game-engine/engine": "workspace:*",
+    "@game-engine/editor": "workspace:*",
+    "@game-engine/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "vite": "^5.0.0",
+    "typescript": "^5.0.0",
+    "vitest": "^1.0.0"
+  }
+}
